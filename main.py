@@ -28,6 +28,16 @@ def main() -> None:
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(LINE + "\n")
+    # Gate self-check (competition gate: UTF-8, 1-140 chars, one line,
+    # at most 20 words): fail loudly instead of submitting an invalid entry.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    text = written.rstrip("\n")
+    if not 1 <= len(text) <= 140 or not text.strip():
+        raise SystemExit(f"gate failed: entry is {len(text)} chars")
+    if "\n" in text or len(text.split()) > 20:
+        raise SystemExit("gate failed: entry must be one line of at most 20 words")
+    print(f"Wrote {path} ({len(text)} characters, {len(text.split())} words)")
 
 
 if __name__ == "__main__":
